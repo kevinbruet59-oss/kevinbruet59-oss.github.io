@@ -1,13 +1,62 @@
 {
- "updated": "2026-12-18T11:33:58.673171+01:00",
- "count": 1,
+ "updated": "2026-12-18T11:37:08.132348+01:00",
+ "count": 8,
  "events": [
   {
-   "title": "Busy",
+   "title": "F\u00eate de l'\u00e9cole 16h40",
    "start": "2026-12-18T15:00:00+01:00",
    "allday": false,
    "dateLabel": "Aujourd'hui",
    "timeLabel": "15:00"
+  },
+  {
+   "title": "Spa 16 ans \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f oublis pas \ud83e\udeea",
+   "start": "2026-12-19T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "Demain",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Noel papa",
+   "start": "2027-01-02T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 2 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Lens",
+   "start": "2027-01-03T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "dim. 3 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Week end Oph\u00e9lie",
+   "start": "2027-01-09T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 9 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Week end Oph\u00e9lie",
+   "start": "2027-01-10T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "dim. 10 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Finis tard boulot",
+   "start": "2027-01-15T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "ven. 15 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Soir\u00e9e Pierrick",
+   "start": "2027-01-16T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 16 janv.",
+   "timeLabel": "Journee"
   }
  ]
 }
