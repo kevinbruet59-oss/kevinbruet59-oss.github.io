@@ -14,13 +14,6 @@
 
   #app { position: relative; z-index: 2; display: -webkit-box; display: flex; height: 100%; width: 100%; }
 
-  #rail { -webkit-box-flex: 0; flex: 0 0 auto; width: 6.2vw; min-width: 56px;
-    display: -webkit-box; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column;
-    -webkit-box-align: center; align-items: center; padding: 2.4vh 0;
-    background: rgba(255,255,255,.035); border-right: 1px solid rgba(255,255,255,.07); }
-  #rail .ri { width: 3vh; height: 3vh; color: #6f84a6; margin: 1.6vh 0; }
-  #rail .logo { color: #eaf1fb; margin-bottom: 2.4vh; }
-
   #main { -webkit-box-flex: 1; flex: 1 1 auto; display: -webkit-box; display: flex;
     -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; padding: 2.6vh 1.8vw; min-width: 0; }
 
@@ -116,12 +109,6 @@
 <div id="snow"></div>
 
 <div id="app">
-  <div id="rail">
-    <div class="logo ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3z"/></svg></div>
-    <div class="ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></g></svg></div>
-    <div class="ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
-  </div>
-
   <div id="main">
     <div id="header">
       <div id="hLogo">Maison<div class="sub">Tableau de bord</div></div>
@@ -232,7 +219,7 @@ function appliqueTheme(){ var d=new Date(), k=themeKey(d), t=THEMES[k]; majAnnea
   if(k===curTheme)return; curTheme=k;
   document.getElementById("theme").innerHTML=
     "body{background:"+t.grad+";}"+"#seconds,.ct,#ringNum,.evWhen .d{color:"+t.accent+";}"+
-    ".ring-fg{stroke:"+t.accent+";}"+"#wicon,.fi,.sunline .ks svg{color:"+t.icon+";}"+"#rail .logo{color:"+t.accent+";}";
+    ".ring-fg{stroke:"+t.accent+";}"+"#wicon,.fi,.sunline .ks svg{color:"+t.icon+";}";
   var b=document.getElementById("banner");
   if(t.banner){ b.innerHTML=t.banner; b.className="show"; } else { b.className=""; b.innerHTML=""; }
   construitNeige(t.snow); }
