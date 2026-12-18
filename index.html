@@ -5,281 +5,372 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tableau de bord maison</title>
-<meta name="claude:search" content="A full-screen home wall dashboard for an Android kiosk tablet. Shows a large clock, the date, current weather and a short forecast for Lille, plus an editable family notes panel saved on the device. Dark blue design, built to run on an old browser.">
+<meta name="claude:search" content="A smart-home style wall dashboard for an Android kiosk tablet: glass cards on a dark gradient showing a big clock, date, current weather and forecast for Lille, sunrise/sunset, a camera slot and an editable family notes panel. It auto-applies a seasonal theme (Christmas snow now) based on the date.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
-  html, body {
-    height: 100%; width: 100%;
-    background: #0a1020;
-    background: linear-gradient(135deg, #0b1223 0%, #0f1c38 55%, #112a4d 100%);
-    color: #eaf1fb;
-    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    overflow: hidden;
-  }
-  #app { display: -webkit-box; display: flex; height: 100%; width: 100%; }
+  html, body { height: 100%; width: 100%; overflow: hidden;
+    color: #eaf1fb; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0d1426; }
+  body { background: linear-gradient(135deg, #171233 0%, #152038 50%, #123033 100%); }
 
-  /* ---------- Colonne gauche ---------- */
-  #left {
-    -webkit-box-flex: 1; flex: 1 1 60%;
-    display: -webkit-box; display: flex;
-    -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column;
-    -webkit-box-pack: center; justify-content: center;
-    padding: 3.2vh 2.4vw;
-  }
-  #greeting { font-size: 3vh; font-weight: 400; color: #8fa6c6; letter-spacing: .5px; }
-  #clock {
-    font-size: 15vw; font-weight: 700; line-height: 1; letter-spacing: 1px;
-    text-shadow: 0 3px 18px rgba(0,0,0,.45);
-  }
-  #seconds { font-size: 6vw; font-weight: 400; color: #38bdf8; }
-  #date { font-size: 3.4vh; font-weight: 400; color: #cfe0f5; margin-top: 1vh; }
+  #app { position: relative; z-index: 2; display: -webkit-box; display: flex; height: 100%; width: 100%; }
 
-  /* carte meteo actuelle */
-  #wcard {
-    display: none;
-    margin-top: 3.2vh;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: 22px;
-    padding: 2.4vh 2vw;
-    -webkit-box-align: center; align-items: center;
-  }
-  #wcard.show { display: -webkit-box; display: flex; }
-  #wicon { width: 12vh; height: 12vh; color: #ffd57a; -webkit-box-flex: 0; flex: 0 0 auto; }
-  #wmid { -webkit-box-flex: 0; flex: 0 0 auto; margin: 0 2vw 0 1.4vw; text-align: center; }
-  #wtemp { font-size: 8vh; font-weight: 700; line-height: 1; }
-  #wdesc { font-size: 2.6vh; color: #adc2e0; margin-top: .4vh; }
-  #wstats {
-    -webkit-box-flex: 1; flex: 1 1 auto;
-    display: -webkit-box; display: flex; flex-wrap: wrap;
-    -webkit-box-pack: justify; justify-content: space-around;
-    border-left: 1px solid rgba(255,255,255,.1); padding-left: 1.6vw;
-  }
-  .stat { text-align: center; padding: .6vh .4vw; min-width: 7vw; }
-  .stat .k { font-size: 1.9vh; color: #7f96b6; }
-  .stat .v { font-size: 2.8vh; font-weight: 600; margin-top: .3vh; }
+  /* rail gauche */
+  #rail { -webkit-box-flex: 0; flex: 0 0 auto; width: 6.2vw; min-width: 56px;
+    display: -webkit-box; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column;
+    -webkit-box-align: center; align-items: center; padding: 2.4vh 0;
+    background: rgba(255,255,255,.035); border-right: 1px solid rgba(255,255,255,.07); }
+  #rail .ri { width: 3vh; height: 3vh; color: #6f84a6; margin: 1.6vh 0; }
+  #rail .logo { color: #eaf1fb; margin-bottom: 2.4vh; }
+  #rail .ri.on { color: #ffffff; }
+
+  #main { -webkit-box-flex: 1; flex: 1 1 auto; display: -webkit-box; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; padding: 2.4vh 1.6vw; min-width: 0; }
+
+  /* header */
+  #header { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; margin-bottom: 2vh; }
+  #hLogo { font-size: 2.6vh; font-weight: 700; letter-spacing: .5px; }
+  #hLogo .sub { font-size: 1.7vh; font-weight: 400; color: #8fa6c6; }
+  #hSpace { -webkit-box-flex: 1; flex: 1 1 auto; }
+  #clock { font-size: 7vw; font-weight: 700; line-height: 1; }
+  #seconds { font-size: 3vw; font-weight: 400; color: #38bdf8; }
+  #date { font-size: 2.3vh; color: #cfe0f5; text-align: right; margin-top: .4vh; }
+  #greeting { font-size: 2vh; color: #8fa6c6; text-align: right; }
+
+  /* board */
+  #board { -webkit-box-flex: 1; flex: 1 1 auto; display: -webkit-box; display: flex; min-height: 0; }
+  #colL { -webkit-box-flex: 2; flex: 2 1 0; display: -webkit-box; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; min-width: 0; margin-right: 1.2vw; }
+  #colR { -webkit-box-flex: 1; flex: 1 1 0; display: -webkit-box; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; min-width: 0; }
+  .row { display: -webkit-box; display: flex; margin-bottom: 1.2vh; }
+  .row.grow { -webkit-box-flex: 1; flex: 1 1 auto; margin-bottom: 0; }
+
+  .card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 20px; padding: 1.8vh 1.2vw; box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    display: -webkit-box; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; min-width: 0; }
+  .ct { font-size: 1.6vh; color: #92a6c6; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 1vh;
+    -webkit-box-flex: 0; flex: 0 0 auto; }
+  .mr { margin-right: 1.2vw; }
+
+  /* meteo actuelle */
+  #cWeather { -webkit-box-flex: 2; flex: 2 1 0; }
+  #wrow { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-box-flex: 1; flex: 1 1 auto; }
+  #wicon { width: 10vh; height: 10vh; color: #ffd57a; -webkit-box-flex: 0; flex: 0 0 auto; }
+  #wmid { margin: 0 1.4vw; -webkit-box-flex: 0; flex: 0 0 auto; }
+  #wtemp { font-size: 6.4vh; font-weight: 700; line-height: 1; }
+  #wdesc { font-size: 2.2vh; color: #adc2e0; }
+  #wstats { -webkit-box-flex: 1; flex: 1 1 auto; display: -webkit-box; display: flex; flex-wrap: wrap;
+    -webkit-box-pack: justify; justify-content: space-around; border-left: 1px solid rgba(255,255,255,.1); padding-left: 1.2vw; }
+  .stat { text-align: center; padding: .5vh .4vw; }
+  .stat .k { font-size: 1.5vh; color: #7f96b6; }
+  .stat .v { font-size: 2.3vh; font-weight: 600; margin-top: .2vh; }
+
+  /* compte a rebours (anneau) */
+  #cCount { -webkit-box-flex: 1; flex: 1 1 0; -webkit-box-align: center; align-items: center;
+    -webkit-box-pack: center; justify-content: center; }
+  #ring { position: relative; width: 15vh; height: 15vh; }
+  #ring svg { width: 100%; height: 100%; -webkit-transform: rotate(-90deg); transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 7; }
+  .ring-fg { fill: none; stroke: #38bdf8; stroke-width: 7; stroke-linecap: round; }
+  #ringText { position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: -webkit-box; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column;
+    -webkit-box-pack: center; justify-content: center; -webkit-box-align: center; align-items: center; }
+  #ringNum { font-size: 3.4vh; font-weight: 700; }
+  #ringLbl { font-size: 1.7vh; color: #adc2e0; margin-top: .2vh; }
 
   /* previsions */
-  #forecast {
-    display: none;
-    margin-top: 2.4vh;
-    -webkit-box-pack: justify; justify-content: space-between;
-  }
-  #forecast.show { display: -webkit-box; display: flex; }
-  .fday {
-    -webkit-box-flex: 1; flex: 1 1 0;
-    margin-right: 1vw;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.07);
-    border-radius: 16px;
-    padding: 1.4vh .6vw; text-align: center;
-  }
+  #cFc { -webkit-box-flex: 2; flex: 2 1 0; }
+  #fcRow { -webkit-box-flex: 1; flex: 1 1 auto; display: -webkit-box; display: flex; -webkit-box-pack: justify; justify-content: space-between; }
+  .fday { -webkit-box-flex: 1; flex: 1 1 0; margin-right: .7vw; text-align: center;
+    background: rgba(255,255,255,.05); border-radius: 14px; padding: 1vh .4vw;
+    display: -webkit-box; display: flex; -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column; -webkit-box-pack: center; justify-content: center; }
   .fday:last-child { margin-right: 0; }
-  .fday .fd { font-size: 2vh; color: #9fb4d4; font-weight: 600; }
-  .fday .fi { width: 5vh; height: 5vh; color: #ffd57a; margin: .6vh auto; }
-  .fday .ft { font-size: 2.2vh; font-weight: 600; }
+  .fday .fd { font-size: 1.8vh; color: #9fb4d4; font-weight: 600; }
+  .fday .fi { width: 4.4vh; height: 4.4vh; color: #ffd57a; margin: .5vh auto; }
+  .fday .ft { font-size: 2vh; font-weight: 600; }
   .fday .ft .mn { color: #7f96b6; font-weight: 400; }
 
-  /* ---------- Colonne droite ---------- */
-  #right {
-    -webkit-box-flex: 1; flex: 1 1 40%;
-    display: -webkit-box; display: flex;
+  /* soleil */
+  #cSun { -webkit-box-flex: 1; flex: 1 1 0; }
+  .sunline { display: -webkit-box; display: flex; -webkit-box-pack: justify; justify-content: space-between; -webkit-box-align: center; align-items: center; margin: .6vh 0; }
+  .sunline .k { font-size: 1.8vh; color: #9fb4d4; }
+  .sunline .v { font-size: 2.2vh; font-weight: 600; }
+
+  /* camera */
+  #cCam { -webkit-box-flex: 1; flex: 1 1 0; }
+  #camBox { -webkit-box-flex: 1; flex: 1 1 auto; border-radius: 14px; background: rgba(0,0,0,.28);
+    border: 1px dashed rgba(255,255,255,.18); display: -webkit-box; display: flex;
     -webkit-box-orient: vertical; -webkit-box-direction: normal; flex-direction: column;
-    padding: 3.2vh 2.2vw 2.4vh 1.4vw;
-    border-left: 1px solid rgba(255,255,255,.08);
-  }
-  #notesHead {
-    display: -webkit-box; display: flex;
-    -webkit-box-pack: justify; justify-content: space-between;
-    -webkit-box-align: center; align-items: center;
-    margin-bottom: 1.4vh;
-  }
-  #notesTitle { font-size: 3vh; font-weight: 700; color: #38bdf8; }
-  #savedTag { font-size: 1.7vh; color: #5fd08a; opacity: 0; transition: opacity .3s; }
-  #notes {
-    -webkit-box-flex: 1; flex: 1 1 auto; width: 100%;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 18px;
-    color: #eaf1fb; font-size: 3vh; line-height: 1.5;
-    padding: 2.2vh 1.6vw; resize: none; outline: none;
-    -webkit-user-select: text; user-select: text;
-  }
-  #footer { margin-top: 1.2vh; font-size: 1.7vh; color: #5a6e8c; text-align: right; }
+    -webkit-box-pack: center; justify-content: center; -webkit-box-align: center; align-items: center; color: #8295b4; }
+  #camBox svg { width: 5vh; height: 5vh; margin-bottom: 1vh; }
+  #camBox .t { font-size: 1.9vh; }
+  #camBox .s { font-size: 1.5vh; color: #6a7d9c; margin-top: .3vh; }
+
+  /* notes */
+  #cNotes { -webkit-box-flex: 1; flex: 1 1 auto; }
+  #notesHead { display: -webkit-box; display: flex; -webkit-box-pack: justify; justify-content: space-between; -webkit-box-align: center; align-items: center; }
+  #savedTag { font-size: 1.5vh; color: #5fd08a; opacity: 0; -webkit-transition: opacity .3s; transition: opacity .3s; }
+  #notes { -webkit-box-flex: 1; flex: 1 1 auto; width: 100%; margin-top: 1vh;
+    background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+    color: #eaf1fb; font-size: 2.3vh; line-height: 1.5; padding: 1.4vh 1vw; resize: none; outline: none;
+    -webkit-user-select: text; user-select: text; }
+
+  /* banniere evenement */
+  #banner { display: none; position: absolute; top: 1.4vh; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    z-index: 20; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+    padding: .7vh 1.4vw; font-size: 2vh; font-weight: 600; -webkit-box-align: center; align-items: center; }
+  #banner.show { display: -webkit-box; display: flex; }
+  #banner svg { width: 2.6vh; height: 2.6vh; margin-right: .6vw; }
+
+  /* neige */
+  #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 1; }
+  .flake { position: absolute; top: -6vh; color: #fff; -webkit-animation-name: fall; animation-name: fall;
+    -webkit-animation-timing-function: linear; animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite; animation-iteration-count: infinite; }
+  @-webkit-keyframes fall { 0% { -webkit-transform: translateY(-6vh) translateX(0); opacity: 0; }
+    10% { opacity: .9; } 100% { -webkit-transform: translateY(106vh) translateX(4vw); opacity: .9; } }
+  @keyframes fall { 0% { transform: translateY(-6vh) translateX(0); opacity: 0; }
+    10% { opacity: .9; } 100% { transform: translateY(106vh) translateX(4vw); opacity: .9; } }
 </style>
 </head>
 <body>
+<div id="snow"></div>
+<div id="banner"></div>
+
 <div id="app">
-  <div id="left">
-    <div id="greeting">Bonjour</div>
-    <div id="clock">--:--<span id="seconds"></span></div>
-    <div id="date">&nbsp;</div>
-
-    <div id="wcard">
-      <div id="wicon"></div>
-      <div id="wmid">
-        <div id="wtemp">--</div>
-        <div id="wdesc"></div>
-      </div>
-      <div id="wstats">
-        <div class="stat"><div class="k">Ressenti</div><div class="v" id="sFeel">--</div></div>
-        <div class="stat"><div class="k">Vent</div><div class="v" id="sWind">--</div></div>
-        <div class="stat"><div class="k">Max / Min</div><div class="v" id="sMM">--</div></div>
-        <div class="stat"><div class="k">Lever / Coucher</div><div class="v" id="sSun">--</div></div>
-      </div>
-    </div>
-
-    <div id="forecast"></div>
+  <div id="rail">
+    <div class="logo ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3z"/></svg></div>
+    <div class="ri on"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3z"/></svg></div>
+    <div class="ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></g></svg></div>
+    <div class="ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+    <div class="ri"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg></div>
   </div>
 
-  <div id="right">
-    <div id="notesHead">
-      <div id="notesTitle">Notes de la famille</div>
-      <div id="savedTag">enregistr&eacute;</div>
+  <div id="main">
+    <div id="header">
+      <div id="hLogo">Maison<div class="sub">Tableau de bord</div></div>
+      <div id="hSpace"></div>
+      <div style="text-align:right">
+        <div id="clock">--:--<span id="seconds"></span></div>
+        <div id="date">&nbsp;</div>
+        <div id="greeting">&nbsp;</div>
+      </div>
     </div>
-    <textarea id="notes"></textarea>
-    <div id="footer">Tableau de bord maison &middot; Lille</div>
+
+    <div id="board">
+      <div id="colL">
+        <div class="row">
+          <div class="card mr" id="cWeather">
+            <div class="ct">M&eacute;t&eacute;o &middot; Lille</div>
+            <div id="wrow">
+              <div id="wicon"></div>
+              <div id="wmid"><div id="wtemp">--</div><div id="wdesc"></div></div>
+              <div id="wstats">
+                <div class="stat"><div class="k">Ressenti</div><div class="v" id="sFeel">--</div></div>
+                <div class="stat"><div class="k">Vent</div><div class="v" id="sWind">--</div></div>
+                <div class="stat"><div class="k">Max / Min</div><div class="v" id="sMM">--</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="cCount">
+            <div class="ct" style="text-align:center">&Eacute;v&eacute;nement</div>
+            <div id="ring">
+              <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="ringFg" cx="50" cy="50" r="44"/></svg>
+              <div id="ringText"><div id="ringNum">--</div><div id="ringLbl">&nbsp;</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="card mr" id="cFc">
+            <div class="ct">Prochains jours</div>
+            <div id="fcRow"></div>
+          </div>
+          <div class="card" id="cSun">
+            <div class="ct">Soleil</div>
+            <div class="sunline"><span class="k">Lever</span><span class="v" id="sRise">--</span></div>
+            <div class="sunline"><span class="k">Coucher</span><span class="v" id="sSet">--</span></div>
+          </div>
+        </div>
+
+        <div class="row grow">
+          <div class="card" id="cCam" style="-webkit-box-flex:1;flex:1 1 auto">
+            <div class="ct">Cam&eacute;ra</div>
+            <div id="camBox">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+              <div class="t">Cam&eacute;ra Nomi</div>
+              <div class="s">&agrave; configurer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="colR">
+        <div class="card grow" id="cNotes" style="-webkit-box-flex:1;flex:1 1 auto">
+          <div id="notesHead"><div class="ct" style="margin-bottom:0">Notes de la famille</div><div id="savedTag">enregistr&eacute;</div></div>
+          <textarea id="notes"></textarea>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
+<style id="theme"></style>
 <script>
-/* ===== CONFIG ===== */
-var LAT = 50.6292, LON = 3.0573, VILLE = "Lille";
-/* ================= */
-
+var LAT = 50.6292, LON = 3.0573;
 var JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 var JOURS_C = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
 var MOIS = ["janvier","f&eacute;vrier","mars","avril","mai","juin","juillet","ao&ucirc;t","septembre","octobre","novembre","d&eacute;cembre"];
+function deux(n){ return (n<10?"0":"")+n; }
+function deg(n){ return Math.round(n)+"&deg;"; }
+function heure(iso){ var t=iso.indexOf("T"); return t<0?iso:iso.substr(t+1,5); }
 
-function deux(n){ return (n < 10 ? "0" : "") + n; }
-function deg(n){ return Math.round(n) + "&deg;"; }
+/* ---------- THEMES SAISONNIERS ---------- */
+var TREE = '<svg viewBox="0 0 24 24" fill="#5fcf7a"><path d="M12 2l4 6h-2.5l3 5h-3l3 5H7.5l3-5h-3l3-5H8z"/><rect x="11" y="18" width="2" height="3" fill="#b07a3a"/></svg>';
+var HEART = '<svg viewBox="0 0 24 24" fill="#ff7aa8"><path d="M12 21s-7-4.5-9.5-9A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>';
+var PUMP = '<svg viewBox="0 0 24 24" fill="#ff8a3d"><path d="M12 5c5 0 8 3 8 7s-3 7-8 7-8-3-8-7 3-7 8-7z"/></svg>';
+var STAR = '<svg viewBox="0 0 24 24" fill="#ffd56b"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 3 2-7L2 9h7z"/></svg>';
+var SUNI = '<svg viewBox="0 0 24 24" fill="#8fd38a"><circle cx="12" cy="12" r="6"/></svg>';
 
-/* ---------- Horloge + date ---------- */
+var THEMES = {
+  defaut:    { grad:"linear-gradient(135deg,#171233 0%,#152038 50%,#123033 100%)", accent:"#38bdf8", icon:"#ffd57a", snow:false },
+  noel:      { grad:"linear-gradient(150deg,#06130f 0%,#0b2017 45%,#2a0d10 100%)", accent:"#f5c870", icon:"#ffdf8f", snow:true,  banner:TREE+"Joyeux No&euml;l", target:[11,25] },
+  nouvelan:  { grad:"linear-gradient(150deg,#0b1022 0%,#141a3a 50%,#2a2140 100%)", accent:"#ffd56b", icon:"#ffd56b", snow:true,  banner:STAR+"Bonne ann&eacute;e", target:[0,1] },
+  valentin:  { grad:"linear-gradient(150deg,#2a0d1c 0%,#331026 50%,#3a142e 100%)", accent:"#ff7aa8", icon:"#ff9ec4", snow:false, banner:HEART+"Saint-Valentin", target:[1,14] },
+  printemps: { grad:"linear-gradient(150deg,#0e2016 0%,#13301f 50%,#1a3a2a 100%)", accent:"#7fd08a", icon:"#9be8a0", snow:false, banner:SUNI+"Printemps" },
+  national:  { grad:"linear-gradient(150deg,#101a3a 0%,#1a2448 50%,#3a1420 100%)", accent:"#6fa8ff", icon:"#ffd57a", snow:false, banner:STAR+"14 Juillet", target:[6,14] },
+  halloween: { grad:"linear-gradient(150deg,#140a1e 0%,#1f0f28 50%,#2a1405 100%)", accent:"#ff8a3d", icon:"#ff9a4d", snow:false, banner:PUMP+"Halloween", target:[9,31] }
+};
+function themeKey(d){
+  var m=d.getMonth(), j=d.getDate();
+  if (m===11 && j>=1 && j<=26) return "noel";
+  if ((m===11 && j>=27) || (m===0 && j<=2)) return "nouvelan";
+  if (m===1 && j>=7 && j<=14) return "valentin";
+  if ((m===2 && j>=20) || (m===3 && j<=15)) return "printemps";
+  if (m===6 && j>=10 && j<=15) return "national";
+  if (m===9 && j>=24) return "halloween";
+  return "defaut";
+}
+var curTheme = null;
+function appliqueTheme(){
+  var d=new Date(), k=themeKey(d), t=THEMES[k];
+  if (k===curTheme) { majAnneau(t); return; }
+  curTheme=k;
+  document.getElementById("theme").innerHTML =
+    "body{background:"+t.grad+";}" +
+    "#seconds,.ct,#ringNum{color:"+t.accent+";}" +
+    ".ring-fg{stroke:"+t.accent+";}" +
+    "#wicon,.fi{color:"+t.icon+";}" +
+    "#rail .ri.on,#rail .logo{color:"+t.accent+";}";
+  var b=document.getElementById("banner");
+  if (t.banner){ b.innerHTML=t.banner; b.className="show"; } else { b.className=""; b.innerHTML=""; }
+  construitNeige(t.snow);
+  majAnneau(t);
+}
+function majAnneau(t){
+  var num=document.getElementById("ringNum"), lbl=document.getElementById("ringLbl"), fg=document.getElementById("ringFg");
+  var circ=2*Math.PI*44;
+  if (!t.target){ num.innerHTML="&#9825;"; lbl.innerHTML="Maison"; fg.style.strokeDashoffset=circ; fg.style.strokeDasharray=circ; return; }
+  var now=new Date();
+  var tg=new Date(now.getFullYear(), t.target[0], t.target[1]);
+  if (tg < new Date(now.getFullYear(), now.getMonth(), now.getDate())) tg=new Date(now.getFullYear()+1, t.target[0], t.target[1]);
+  var jours=Math.round((tg-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+  fg.style.strokeDasharray=circ;
+  var frac=1-Math.min(jours,30)/30;
+  fg.style.strokeDashoffset=circ*(1-frac);
+  if (jours<=0){ num.innerHTML="&#127881;"; lbl.innerHTML="Aujourd'hui !"; }
+  else { num.innerHTML="J-"+jours; lbl.innerHTML=(jours===1?"demain":"jours"); }
+}
+function construitNeige(on){
+  var s=document.getElementById("snow");
+  if (!on){ s.innerHTML=""; return; }
+  if (s.childNodes.length) return;
+  var html="", i;
+  for (i=0;i<30;i++){
+    var left=Math.random()*100, dur=6+Math.random()*7, del=Math.random()*8, sz=1+Math.random()*2.2;
+    html+='<span class="flake" style="left:'+left.toFixed(1)+'vw;font-size:'+sz.toFixed(1)+'vh;'+
+      '-webkit-animation-duration:'+dur.toFixed(1)+'s;animation-duration:'+dur.toFixed(1)+'s;'+
+      '-webkit-animation-delay:'+del.toFixed(1)+'s;animation-delay:'+del.toFixed(1)+'s;">&#10052;</span>';
+  }
+  s.innerHTML=html;
+}
+
+/* ---------- Horloge ---------- */
 function majHorloge(){
-  var d = new Date();
-  document.getElementById("clock").firstChild.nodeValue = deux(d.getHours()) + ":" + deux(d.getMinutes());
-  document.getElementById("seconds").innerHTML = ":" + deux(d.getSeconds());
-  document.getElementById("date").innerHTML = JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear();
-  var h = d.getHours(), g = "Bonsoir";
-  if (h < 12) g = "Bonjour"; else if (h < 18) g = "Bon apr&egrave;s-midi";
-  document.getElementById("greeting").innerHTML = g;
+  var d=new Date();
+  document.getElementById("clock").firstChild.nodeValue=deux(d.getHours())+":"+deux(d.getMinutes());
+  document.getElementById("seconds").innerHTML=":"+deux(d.getSeconds());
+  document.getElementById("date").innerHTML=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear();
+  var h=d.getHours(), g="Bonsoir"; if(h<12)g="Bonjour"; else if(h<18)g="Bon apr&egrave;s-midi";
+  document.getElementById("greeting").innerHTML=g;
 }
 
-/* ---------- Icones meteo (SVG) ---------- */
+/* ---------- Icones meteo ---------- */
 function icone(cat){
-  var s = {
-    sun:   '<circle cx="32" cy="32" r="13" fill="currentColor"/><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="32" y1="4" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="60"/><line x1="4" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="60" y2="32"/><line x1="12" y1="12" x2="18" y2="18"/><line x1="46" y1="46" x2="52" y2="52"/><line x1="52" y1="12" x2="46" y2="18"/><line x1="18" y1="46" x2="12" y2="52"/></g>',
-    part:  '<circle cx="24" cy="24" r="10" fill="#ffd57a"/><g stroke="#ffd57a" stroke-width="3" stroke-linecap="round"><line x1="24" y1="6" x2="24" y2="11"/><line x1="6" y1="24" x2="11" y2="24"/><line x1="11" y1="11" x2="14" y2="14"/></g><path d="M20 46 a11 11 0 0 1 11 -11 a13 13 0 0 1 25 3 a9 9 0 0 1 -2 18 H22 a9 9 0 0 1 -2 -10 z" fill="#cfd8e6"/>',
-    cloud: '<path d="M18 48 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/>',
-    fog:   '<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g stroke="#aab7cc" stroke-width="4" stroke-linecap="round"><line x1="14" y1="50" x2="50" y2="50"/><line x1="20" y1="58" x2="44" y2="58"/></g>',
-    rain:  '<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g stroke="#5db1ff" stroke-width="4" stroke-linecap="round"><line x1="24" y1="48" x2="20" y2="58"/><line x1="34" y1="48" x2="30" y2="58"/><line x1="44" y1="48" x2="40" y2="58"/></g>',
-    snow:  '<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g fill="#eaf1fb"><circle cx="24" cy="52" r="3"/><circle cx="34" cy="56" r="3"/><circle cx="44" cy="52" r="3"/></g>',
-    storm: '<path d="M18 38 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><path d="M32 42 l-8 12 h7 l-3 10 l12 -16 h-8 z" fill="#ffd54a"/>'
+  var s={
+    sun:'<circle cx="32" cy="32" r="13" fill="currentColor"/><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="32" y1="4" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="60"/><line x1="4" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="60" y2="32"/><line x1="12" y1="12" x2="18" y2="18"/><line x1="46" y1="46" x2="52" y2="52"/><line x1="52" y1="12" x2="46" y2="18"/><line x1="18" y1="46" x2="12" y2="52"/></g>',
+    part:'<circle cx="24" cy="24" r="10" fill="#ffd57a"/><path d="M20 46 a11 11 0 0 1 11 -11 a13 13 0 0 1 25 3 a9 9 0 0 1 -2 18 H22 a9 9 0 0 1 -2 -10 z" fill="#cfd8e6"/>',
+    cloud:'<path d="M18 48 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/>',
+    fog:'<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g stroke="#aab7cc" stroke-width="4" stroke-linecap="round"><line x1="14" y1="50" x2="50" y2="50"/><line x1="20" y1="58" x2="44" y2="58"/></g>',
+    rain:'<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g stroke="#5db1ff" stroke-width="4" stroke-linecap="round"><line x1="24" y1="48" x2="20" y2="58"/><line x1="34" y1="48" x2="30" y2="58"/><line x1="44" y1="48" x2="40" y2="58"/></g>',
+    snow:'<path d="M18 40 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><g fill="#eaf1fb"><circle cx="24" cy="52" r="3"/><circle cx="34" cy="56" r="3"/><circle cx="44" cy="52" r="3"/></g>',
+    storm:'<path d="M18 38 a12 12 0 0 1 2 -24 a16 16 0 0 1 30 4 a11 11 0 0 1 -2 20 z" fill="#cfd8e6"/><path d="M32 42 l-8 12 h7 l-3 10 l12 -16 h-8 z" fill="#ffd54a"/>'
   };
-  return '<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' + (s[cat] || s.cloud) + '</svg>';
+  return '<svg viewBox="0 0 64 64" width="100%" height="100%">'+(s[cat]||s.cloud)+'</svg>';
 }
-function cat(c){
-  if (c === 0) return "sun";
-  if (c === 1 || c === 2) return "part";
-  if (c === 3) return "cloud";
-  if (c === 45 || c === 48) return "fog";
-  if (c >= 71 && c <= 77) return "snow";
-  if (c === 85 || c === 86) return "snow";
-  if (c >= 95) return "storm";
-  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "rain";
-  return "cloud";
-}
-function label(c){
-  if (c === 0) return "Ensoleill&eacute;";
-  if (c === 1) return "Peu nuageux";
-  if (c === 2) return "&Eacute;claircies";
-  if (c === 3) return "Couvert";
-  if (c === 45 || c === 48) return "Brouillard";
-  if (c >= 51 && c <= 57) return "Bruine";
-  if (c >= 61 && c <= 67) return "Pluie";
-  if (c >= 71 && c <= 77) return "Neige";
-  if (c >= 80 && c <= 82) return "Averses";
-  if (c === 85 || c === 86) return "Averses de neige";
-  if (c >= 95) return "Orage";
-  return "";
-}
-function heure(iso){ var t = iso.indexOf("T"); return t < 0 ? iso : iso.substr(t + 1, 5); }
+function cat(c){ if(c===0)return"sun"; if(c===1||c===2)return"part"; if(c===3)return"cloud"; if(c===45||c===48)return"fog"; if((c>=71&&c<=77)||c===85||c===86)return"snow"; if(c>=95)return"storm"; if((c>=51&&c<=67)||(c>=80&&c<=82))return"rain"; return"cloud"; }
+function label(c){ if(c===0)return"Ensoleill&eacute;"; if(c===1)return"Peu nuageux"; if(c===2)return"&Eacute;claircies"; if(c===3)return"Couvert"; if(c===45||c===48)return"Brouillard"; if(c>=51&&c<=57)return"Bruine"; if(c>=61&&c<=67)return"Pluie"; if(c>=71&&c<=77)return"Neige"; if(c>=80&&c<=82)return"Averses"; if(c===85||c===86)return"Averses de neige"; if(c>=95)return"Orage"; return""; }
 
 /* ---------- Meteo ---------- */
 function majMeteo(){
-  try {
-    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
-      "&current_weather=true&hourly=apparent_temperature" +
-      "&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
-      "&timezone=Europe%2FParis&forecast_days=4";
-    var x = new XMLHttpRequest();
-    x.open("GET", url, true); x.timeout = 10000;
-    x.onreadystatechange = function(){
-      if (x.readyState !== 4 || x.status !== 200) return;
-      try {
-        var j = JSON.parse(x.responseText), cw = j.current_weather, dl = j.daily;
-        document.getElementById("wicon").innerHTML = icone(cat(cw.weathercode));
-        document.getElementById("wtemp").innerHTML = deg(cw.temperature);
-        document.getElementById("wdesc").innerHTML = label(cw.weathercode);
-        // ressenti : valeur horaire la plus proche
-        var feel = cw.temperature;
-        if (j.hourly && j.hourly.time) {
-          var now = cw.time, idx = j.hourly.time.indexOf(now);
-          if (idx < 0) idx = j.hourly.time.length - 1;
-          if (j.hourly.apparent_temperature[idx] != null) feel = j.hourly.apparent_temperature[idx];
+  try{
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+      "&current_weather=true&hourly=apparent_temperature&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Europe%2FParis&forecast_days=4";
+    var x=new XMLHttpRequest(); x.open("GET",url,true); x.timeout=10000;
+    x.onreadystatechange=function(){
+      if(x.readyState!==4||x.status!==200)return;
+      try{
+        var j=JSON.parse(x.responseText), cw=j.current_weather, dl=j.daily;
+        document.getElementById("wicon").innerHTML=icone(cat(cw.weathercode));
+        document.getElementById("wtemp").innerHTML=deg(cw.temperature);
+        document.getElementById("wdesc").innerHTML=label(cw.weathercode);
+        var feel=cw.temperature;
+        if(j.hourly&&j.hourly.time){ var idx=j.hourly.time.indexOf(cw.time); if(idx<0)idx=j.hourly.time.length-1; if(j.hourly.apparent_temperature[idx]!=null)feel=j.hourly.apparent_temperature[idx]; }
+        document.getElementById("sFeel").innerHTML=deg(feel);
+        document.getElementById("sWind").innerHTML=Math.round(cw.windspeed)+" km/h";
+        document.getElementById("sMM").innerHTML=deg(dl.temperature_2m_max[0])+" / "+deg(dl.temperature_2m_min[0]);
+        document.getElementById("sRise").innerHTML=heure(dl.sunrise[0]);
+        document.getElementById("sSet").innerHTML=heure(dl.sunset[0]);
+        var html="",i;
+        for(i=1;i<dl.time.length;i++){
+          var p=dl.time[i].split("-"); var dd=new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10));
+          html+='<div class="fday"><div class="fd">'+JOURS_C[dd.getDay()]+'</div><div class="fi">'+icone(cat(dl.weathercode[i]))+
+            '</div><div class="ft">'+deg(dl.temperature_2m_max[i])+' <span class="mn">'+deg(dl.temperature_2m_min[i])+'</span></div></div>';
         }
-        document.getElementById("sFeel").innerHTML = deg(feel);
-        document.getElementById("sWind").innerHTML = Math.round(cw.windspeed) + " km/h";
-        document.getElementById("sMM").innerHTML = deg(dl.temperature_2m_max[0]) + " / " + deg(dl.temperature_2m_min[0]);
-        document.getElementById("sSun").innerHTML = heure(dl.sunrise[0]) + " / " + heure(dl.sunset[0]);
-        document.getElementById("wcard").className = "show";
-
-        var html = "", i;
-        for (i = 1; i < dl.time.length; i++) {
-          var p = dl.time[i].split("-");
-          var dd = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
-          html += '<div class="fday"><div class="fd">' + JOURS_C[dd.getDay()] + '</div>' +
-                  '<div class="fi">' + icone(cat(dl.weathercode[i])) + '</div>' +
-                  '<div class="ft">' + deg(dl.temperature_2m_max[i]) +
-                  ' <span class="mn">' + deg(dl.temperature_2m_min[i]) + '</span></div></div>';
-        }
-        var fc = document.getElementById("forecast");
-        fc.innerHTML = html; fc.className = "show";
-      } catch(e){}
+        document.getElementById("fcRow").innerHTML=html;
+      }catch(e){}
     };
     x.send();
-  } catch(e){}
+  }catch(e){}
 }
 
 /* ---------- Notes ---------- */
-var saveTimer = null;
-function chargerNotes(){
-  var n = document.getElementById("notes");
-  try { var v = window.localStorage.getItem("notes_famille"); if (v !== null) n.value = v; } catch(e){}
-  if (!n.value) n.setAttribute("placeholder", "Écris ici les messages, la liste de courses, les rendez-vous…");
-}
-function surFrappe(){
-  var tag = document.getElementById("savedTag");
-  try { window.localStorage.setItem("notes_famille", document.getElementById("notes").value); } catch(e){}
-  tag.style.opacity = "1";
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(function(){ tag.style.opacity = "0"; }, 1200);
-}
+var saveTimer=null;
+function chargerNotes(){ var n=document.getElementById("notes");
+  try{ var v=window.localStorage.getItem("notes_famille"); if(v!==null)n.value=v; }catch(e){}
+  if(!n.value)n.setAttribute("placeholder","Écris ici les messages, la liste de courses, les rendez-vous…"); }
+function surFrappe(){ var tag=document.getElementById("savedTag");
+  try{ window.localStorage.setItem("notes_famille",document.getElementById("notes").value); }catch(e){}
+  tag.style.opacity="1"; if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(function(){ tag.style.opacity="0"; },1200); }
 
 /* ---------- Demarrage ---------- */
-majHorloge();
-setInterval(majHorloge, 1000);
+majHorloge(); setInterval(majHorloge,1000);
+appliqueTheme(); setInterval(appliqueTheme,60*60*1000);
 chargerNotes();
-var notes = document.getElementById("notes");
-notes.onkeyup = surFrappe; notes.onchange = surFrappe;
-majMeteo();
-setInterval(majMeteo, 15 * 60 * 1000);
-
-/* Recharge la page toutes les 30 min (pour recevoir mes mises a jour),
-   sauf si quelqu'un est en train d'ecrire une note. */
-setInterval(function(){
-  if (document.activeElement !== document.getElementById("notes")) location.reload();
-}, 30 * 60 * 1000);
+var notes=document.getElementById("notes"); notes.onkeyup=surFrappe; notes.onchange=surFrappe;
+majMeteo(); setInterval(majMeteo,15*60*1000);
+setInterval(function(){ if(document.activeElement!==document.getElementById("notes"))location.reload(); },30*60*1000);
 </script>
 </body>
 </html>
