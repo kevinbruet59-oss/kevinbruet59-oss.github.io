@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -16,7 +16,7 @@
   }
   #app { display: -webkit-box; display: flex; height: 100%; width: 100%; }
 
-  /* Colonne gauche : horloge + météo */
+  /* Colonne gauche : horloge + mÃ©tÃ©o */
   #left {
     -webkit-box-flex: 1; flex: 1 1 60%;
     display: -webkit-box; display: flex;
@@ -102,9 +102,9 @@
 /* ====== CONFIG : a personnaliser ====== */
 var CONFIG = {
   // Coordonnees GPS pour la meteo (par defaut : Paris). A remplacer par ta ville.
-  latitude: 48.8566,
-  longitude: 2.3522,
-  villeNom: "Paris"
+  latitude: 50.6292,
+  longitude: 3.0573,
+  villeNom: "Lille"
 };
 /* ====================================== */
 
@@ -168,7 +168,7 @@ function majMeteo(){
         try {
           var j = JSON.parse(xhr.responseText);
           var cw = j.current_weather;
-          document.getElementById("wTemp").innerHTML = Math.round(cw.temperature) + "°";
+          document.getElementById("wTemp").innerHTML = Math.round(cw.temperature) + "Â°";
           document.getElementById("wDesc").innerHTML = codeMeteo(cw.weathercode);
           document.getElementById("wCity").innerHTML = CONFIG.villeNom;
           document.getElementById("weather").className = "show";
