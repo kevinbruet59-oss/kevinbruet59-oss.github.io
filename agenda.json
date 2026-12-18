@@ -1,0 +1,13 @@
+{
+ "updated": "2026-12-18T11:33:58.673171+01:00",
+ "count": 1,
+ "events": [
+  {
+   "title": "Busy",
+   "start": "2026-12-18T15:00:00+01:00",
+   "allday": false,
+   "dateLabel": "Aujourd'hui",
+   "timeLabel": "15:00"
+  }
+ ]
+}
