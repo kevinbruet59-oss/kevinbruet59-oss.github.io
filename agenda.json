@@ -1,19 +1,12 @@
 {
- "updated": "2026-12-18T21:52:29.181148+01:00",
+ "updated": "2026-12-19T00:58:07.116075+01:00",
  "count": 8,
  "events": [
-  {
-   "title": "F\u00eate de l'\u00e9cole 16h40",
-   "start": "2026-12-18T15:00:00+01:00",
-   "allday": false,
-   "dateLabel": "Aujourd'hui",
-   "timeLabel": "15:00"
-  },
   {
    "title": "Spa 16 ans \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f oublis pas \ud83e\udeea",
    "start": "2026-12-19T00:00:00+01:00",
    "allday": true,
-   "dateLabel": "Demain",
+   "dateLabel": "Aujourd'hui",
    "timeLabel": "Journee"
   },
   {
@@ -56,6 +49,13 @@
    "start": "2027-01-16T00:00:00+01:00",
    "allday": true,
    "dateLabel": "sam. 16 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Lens",
+   "start": "2027-01-20T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "mer. 20 janv.",
    "timeLabel": "Journee"
   }
  ]
