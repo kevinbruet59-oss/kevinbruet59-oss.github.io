@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tableau de bord maison</title>
+<style>
+  /* Compatible navigateurs anciens : flexbox, pas de grid, pas de variables CSS */
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: #0f1420;
+    color: #e8edf5;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+  }
+  #app { display: -webkit-box; display: flex; height: 100%; width: 100%; }
+
+  /* Colonne gauche : horloge + météo */
+  #left {
+    -webkit-box-flex: 1; flex: 1 1 60%;
+    display: -webkit-box; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal;
+    flex-direction: column;
+    -webkit-box-pack: center; justify-content: center;
+    -webkit-box-align: center; align-items: center;
+    padding: 24px;
+    border-right: 1px solid #222b3d;
+  }
+  #greeting { font-size: 26px; color: #8aa0c0; margin-bottom: 6px; }
+  #clock { font-size: 140px; font-weight: 700; line-height: 1; letter-spacing: 2px; }
+  #seconds { color: #4f9dff; }
+  #date { font-size: 30px; color: #c3cfe2; margin-top: 10px; text-transform: capitalize; }
+
+  #weather {
+    margin-top: 34px;
+    background: #1a2030;
+    border-radius: 18px;
+    padding: 18px 28px;
+    min-width: 260px;
+    text-align: center;
+    display: none;
+  }
+  #weather.show { display: block; }
+  #wTemp { font-size: 52px; font-weight: 700; }
+  #wDesc { font-size: 22px; color: #9fb3d1; margin-top: 4px; }
+  #wCity { font-size: 16px; color: #6b7d99; margin-top: 8px; }
+
+  /* Colonne droite : notes */
+  #right {
+    -webkit-box-flex: 1; flex: 1 1 40%;
+    display: -webkit-box; display: flex;
+    -webkit-box-orient: vertical; -webkit-box-direction: normal;
+    flex-direction: column;
+    padding: 28px;
+  }
+  #notesTitle {
+    font-size: 24px; font-weight: 700; margin-bottom: 14px;
+    color: #4f9dff;
+    display: -webkit-box; display: flex;
+    -webkit-box-pack: justify; justify-content: space-between;
+    -webkit-box-align: center; align-items: center;
+  }
+  #savedTag { font-size: 14px; color: #5aa06a; opacity: 0; }
+  #notes {
+    -webkit-box-flex: 1; flex: 1 1 auto;
+    width: 100%;
+    background: #1a2030;
+    border: 1px solid #2a344a;
+    border-radius: 16px;
+    color: #e8edf5;
+    font-size: 26px;
+    line-height: 1.5;
+    padding: 20px;
+    resize: none;
+    -webkit-user-select: text; user-select: text;
+    outline: none;
+  }
+  #footer { margin-top: 14px; font-size: 15px; color: #52627e; text-align: right; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="left">
+    <div id="greeting">Bonjour</div>
+    <div id="clock">--:--<span id="seconds"></span></div>
+    <div id="date">chargement...</div>
+    <div id="weather">
+      <div id="wTemp">--</div>
+      <div id="wDesc"></div>
+      <div id="wCity"></div>
+    </div>
+  </div>
+  <div id="right">
+    <div id="notesTitle"><span>Notes de la famille</span><span id="savedTag">enregistre</span></div>
+    <textarea id="notes" placeholder="Ecris ici les messages, la liste de courses, les rendez-vous..."></textarea>
+    <div id="footer">Tableau de bord maison</div>
+  </div>
+</div>
+
+<script>
+/* ====== CONFIG : a personnaliser ====== */
+var CONFIG = {
+  // Coordonnees GPS pour la meteo (par defaut : Paris). A remplacer par ta ville.
+  latitude: 48.8566,
+  longitude: 2.3522,
+  villeNom: "Paris"
+};
+/* ====================================== */
+
+var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var MOIS = ["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
+
+function deux(n){ return (n < 10 ? "0" : "") + n; }
+
+function majHorloge(){
+  var d = new Date();
+  var h = deux(d.getHours());
+  var m = deux(d.getMinutes());
+  var s = deux(d.getSeconds());
+  document.getElementById("clock").firstChild.nodeValue = h + ":" + m;
+  document.getElementById("seconds").innerHTML = ":" + s;
+  document.getElementById("date").innerHTML =
+    JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear();
+  var hr = d.getHours(), g = "Bonsoir";
+  if (hr < 12) g = "Bonjour"; else if (hr < 18) g = "Bon apres-midi";
+  document.getElementById("greeting").innerHTML = g;
+}
+
+/* Notes : sauvegarde automatique dans la tablette */
+var saveTimer = null;
+function chargerNotes(){
+  try {
+    var v = window.localStorage.getItem("notes_famille");
+    if (v !== null) document.getElementById("notes").value = v;
+  } catch(e){}
+}
+function surFrappe(){
+  var tag = document.getElementById("savedTag");
+  try { window.localStorage.setItem("notes_famille", document.getElementById("notes").value); } catch(e){}
+  tag.style.opacity = "1";
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ tag.style.opacity = "0"; }, 1200);
+}
+
+/* Meteo via open-meteo (gratuit, sans cle). Disparait sans internet. */
+function codeMeteo(c){
+  if (c === 0) return "Degage";
+  if (c === 1 || c === 2) return "Peu nuageux";
+  if (c === 3) return "Couvert";
+  if (c === 45 || c === 48) return "Brouillard";
+  if (c >= 51 && c <= 57) return "Bruine";
+  if (c >= 61 && c <= 67) return "Pluie";
+  if (c >= 71 && c <= 77) return "Neige";
+  if (c >= 80 && c <= 82) return "Averses";
+  if (c >= 95) return "Orage";
+  return "";
+}
+function majMeteo(){
+  try {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.latitude +
+              "&longitude=" + CONFIG.longitude + "&current_weather=true";
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function(){
+      if (xhr.readyState === 4 && xhr.status === 200){
+        try {
+          var j = JSON.parse(xhr.responseText);
+          var cw = j.current_weather;
+          document.getElementById("wTemp").innerHTML = Math.round(cw.temperature) + "°";
+          document.getElementById("wDesc").innerHTML = codeMeteo(cw.weathercode);
+          document.getElementById("wCity").innerHTML = CONFIG.villeNom;
+          document.getElementById("weather").className = "show";
+        } catch(e){}
+      }
+    };
+    xhr.send();
+  } catch(e){}
+}
+
+/* Demarrage */
+majHorloge();
+setInterval(majHorloge, 1000);
+chargerNotes();
+document.getElementById("notes").onkeyup = surFrappe;
+document.getElementById("notes").onchange = surFrappe;
+majMeteo();
+setInterval(majMeteo, 15 * 60 * 1000);
+</script>
+</body>
+</html>
