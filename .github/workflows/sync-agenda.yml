@@ -1,0 +1,41 @@
+name: Synchro agenda
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # toutes les heures
+  workflow_dispatch: {}        # lancement manuel
+  push:
+    paths:
+      - "scripts/ics_to_json.py"
+      - ".github/workflows/sync-agenda.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-agenda
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generer agenda.json
+        env:
+          ICS_URL: "https://calendar.google.com/calendar/ical/aurorevanesse%40gmail.com/public/basic.ics"
+        run: python scripts/ics_to_json.py
+      - name: Commiter si change
+        run: |
+          git config user.name "agenda-bot"
+          git config user.email "agenda-bot@users.noreply.github.com"
+          git add agenda.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+          else
+            git commit -m "Maj agenda [skip ci]"
+            git push
+          fi
