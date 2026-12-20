@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-19T23:37:41.253069+01:00",
+ "updated": "2026-12-20T02:30:29.828973+01:00",
  "count": 8,
  "events": [
-  {
-   "title": "Spa 16 ans \u2764\ufe0f\u2764\ufe0f\u2764\ufe0f oublis pas \ud83e\udeea",
-   "start": "2026-12-19T00:00:00+01:00",
-   "allday": true,
-   "dateLabel": "Aujourd'hui",
-   "timeLabel": "Journee"
-  },
   {
    "title": "Noel papa",
    "start": "2027-01-02T00:00:00+01:00",
@@ -56,6 +49,13 @@
    "start": "2027-01-20T00:00:00+01:00",
    "allday": true,
    "dateLabel": "mer. 20 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Lens",
+   "start": "2027-01-23T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 23 janv.",
    "timeLabel": "Journee"
   }
  ]
