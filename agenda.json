@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-23T20:22:56.718100+01:00",
+ "updated": "2026-12-24T00:54:12.466680+01:00",
  "count": 8,
  "events": [
   {
    "title": "11h r\u00e9cup\u00e9rer pain surprise",
    "start": "2026-12-24T11:30:00+01:00",
    "allday": false,
-   "dateLabel": "Demain",
+   "dateLabel": "Aujourd'hui",
    "timeLabel": "11:30"
   },
   {
