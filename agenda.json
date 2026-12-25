@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-24T23:30:24.925951+01:00",
+ "updated": "2026-12-25T03:49:39.079019+01:00",
  "count": 8,
  "events": [
-  {
-   "title": "11h r\u00e9cup\u00e9rer pain surprise",
-   "start": "2026-12-24T11:30:00+01:00",
-   "allday": false,
-   "dateLabel": "Aujourd'hui",
-   "timeLabel": "11:30"
-  },
   {
    "title": "Noel papa",
    "start": "2027-01-02T00:00:00+01:00",
@@ -56,6 +49,13 @@
    "start": "2027-01-20T00:00:00+01:00",
    "allday": true,
    "dateLabel": "mer. 20 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Lens",
+   "start": "2027-01-23T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 23 janv.",
    "timeLabel": "Journee"
   }
  ]
