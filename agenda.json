@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-28T20:38:19.270673+01:00",
+ "updated": "2026-12-29T03:40:19.462439+01:00",
  "count": 8,
  "events": [
   {
    "title": "Patinoire",
    "start": "2026-12-29T00:00:00+01:00",
    "allday": true,
-   "dateLabel": "Demain",
+   "dateLabel": "Aujourd'hui",
    "timeLabel": "Journee"
   },
   {
    "title": "Padel 12h Mathieu",
    "start": "2026-12-30T12:00:00+01:00",
    "allday": false,
-   "dateLabel": "mer. 30 dec.",
+   "dateLabel": "Demain",
    "timeLabel": "12:00"
   },
   {
