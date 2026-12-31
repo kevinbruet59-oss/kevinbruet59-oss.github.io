@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-30T20:57:54.409356+01:00",
+ "updated": "2026-12-31T01:51:20.186402+01:00",
  "count": 8,
  "events": [
-  {
-   "title": "Padel 12h Mathieu",
-   "start": "2026-12-30T12:00:00+01:00",
-   "allday": false,
-   "dateLabel": "Aujourd'hui",
-   "timeLabel": "12:00"
-  },
   {
    "title": "Noel papa",
    "start": "2027-01-02T00:00:00+01:00",
@@ -56,6 +49,13 @@
    "start": "2027-01-20T00:00:00+01:00",
    "allday": true,
    "dateLabel": "mer. 20 janv.",
+   "timeLabel": "Journee"
+  },
+  {
+   "title": "Lens",
+   "start": "2027-01-23T00:00:00+01:00",
+   "allday": true,
+   "dateLabel": "sam. 23 janv.",
    "timeLabel": "Journee"
   }
  ]
