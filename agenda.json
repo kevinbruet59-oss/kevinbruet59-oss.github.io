@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-31T22:37:36.066069+01:00",
+ "updated": "2027-01-01T03:17:35.604677+01:00",
  "count": 8,
  "events": [
   {
    "title": "Noel papa",
    "start": "2027-01-02T00:00:00+01:00",
    "allday": true,
-   "dateLabel": "sam. 2 janv.",
+   "dateLabel": "Demain",
    "timeLabel": "Journee"
   },
   {
