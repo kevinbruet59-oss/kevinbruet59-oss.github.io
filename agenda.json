@@ -1,19 +1,19 @@
 {
- "updated": "2027-01-01T19:38:01.643165+01:00",
+ "updated": "2027-01-02T01:20:54.803501+01:00",
  "count": 8,
  "events": [
   {
    "title": "Noel papa",
    "start": "2027-01-02T00:00:00+01:00",
    "allday": true,
-   "dateLabel": "Demain",
+   "dateLabel": "Aujourd'hui",
    "timeLabel": "Journee"
   },
   {
    "title": "Lens",
    "start": "2027-01-03T00:00:00+01:00",
    "allday": true,
-   "dateLabel": "dim. 3 janv.",
+   "dateLabel": "Demain",
    "timeLabel": "Journee"
   },
   {
